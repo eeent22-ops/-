@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👶 꼬마 AI 탐정 사무소: 비밀 친구를 찾아라!</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua for childish cartoon look -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Jua', 'Nanum Gothic', sans-serif;
+            background-color: #fffbeb; /* Warm soft yellow background */
+            user-select: none;
+        }
+        .bouncy-btn {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .bouncy-btn:active {
+            transform: scale(0.95) translateY(4px);
+            box-shadow: 0 2px 0px currentColor;
+        }
+        /* Soft speech bubble indicator */
+        .bubble-arrow::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 15px 15px 0;
+            border-style: solid;
+            border-color: white transparent;
+            display: block;
+            width: 0;
+        }
+        /* Lock Card shake animation */
+        @keyframes gentle-shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-1deg); }
+            75% { transform: rotate(1deg); }
+        }
+        .hover-shake:hover {
+            animation: gentle-shake 0.5s infinite;
+        }
+        /* Custom progress bar pattern */
+        .progress-striped {
+            background-image: linear-gradient(45deg, rgba(255,255,255,.15) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.15) 50%, rgba(255,255,255,.15) 75%, transparent 75%, transparent);
+            background-size: 1rem 1rem;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800 antialiased overflow-x-hidden">
+
+    <script>
+        // Bubbly & Friendly Web Audio API Synthesizer for Toddlers
+        const SoundGenerator = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                // Resume play if state is suspended (Chrome autoplay protection)
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playPop() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(600, now + 0.12);
+                
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            },
+            playTada() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5 (Happy major)
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    
+                    gain.gain.setValueAtTime(0.15, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.25);
+                    
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.25);
+                });
+            },
+            playWrong() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(130, now + 0.2);
+                
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            },
+            playStar() {
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, now); // A5
+                osc.frequency.exponentialRampToValueAtTime(1760, now + 0.15); // A6
+                
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.18);
+            }
+        };
+
+        // TTS Speech synthesis helper
+        let speechEnabled = true;
+        function speakText(text) {
+            if (!speechEnabled) return;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop current speaking
+                const speech = new SpeechSynthesisUtterance(text);
+                speech.lang = 'ko-KR';
+                speech.pitch = 1.4; // High cute friendly pitch for toddlers
+                speech.rate = 0.95; // Slightly slower, highly articulate pronunciation
+                window.speechSynthesis.speak(speech);
+            }
+        }
+    </script>
+
+    <!-- Simple Header Optimized for Toddlers with big buttons and easy settings -->
+    <header class="bg-sky-400 border-b-8 border-sky-500 text-white p-3 md:p-4 sticky top-0 z-40 shadow-md">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <!-- Logo back to home -->
+            <div class="flex items-center space-x-2 cursor-pointer select-none" onclick="goHome()">
+                <span class="text-3xl md:text-4xl animate-bounce">🕵️</span>
+                <div>
+                    <h1 class="text-2xl md:text-3xl tracking-wide drop-shadow-md">꼬마 탐정 보로</h1>
+                    <p class="text-xs text-sky-100 hidden sm:block">비밀 친구의 정체를 찾아볼까요?</p>
+                </div>
+            </div>
+            
+            <!-- Controls: Auto-speech & Home button -->
+            <div class="flex items-center space-x-2">
+                <button onclick="toggleSpeech()" id="speech-toggle-btn" class="bg-emerald-400 hover:bg-emerald-500 text-white font-bold p-2.5 rounded-2xl border-b-4 border-emerald-600 flex items-center gap-1 text-sm md:text-base bouncy-btn">
+                    <i class="fas fa-volume-up"></i>
+                    <span id="speech-toggle-txt" class="hidden sm:inline">소리 나옴</span>
+                </button>
+                <button onclick="goHome()" class="bg-amber-400 hover:bg-amber-500 text-amber-900 font-bold px-3 py-2.5 rounded-2xl border-b-4 border-amber-600 text-sm md:text-base flex items-center gap-1 bouncy-btn">
+                    <i class="fas fa-home"></i> <span class="hidden sm:inline">처음으로</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN GAME AREA -->
+    <main class="flex-grow flex flex-col justify-center items-center p-3 md:p-6 max-w-4xl w-full mx-auto">
+
+        <!-- SCREEN 1: HOME SCREEN -->
+        <section id="home-screen" class="screen-view flex flex-col items-center justify-center text-center space-y-6 md:space-y-8 w-full py-4">
+            
+            <!-- Super Friendly Mascot Visual (Boro the Cute Puppy Robot) -->
+            <div class="relative flex flex-col items-center">
+                <div class="w-44 h-44 md:w-56 md:h-56 bg-white rounded-full border-8 border-yellow-300 flex items-center justify-center p-2 shadow-lg relative">
+                    <!-- Dog Robot Mascot SVG -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full text-amber-500" id="mascot-home-svg">
+                        <!-- Ears (Bouncing Animation) -->
+                        <ellipse cx="15" cy="45" rx="10" ry="20" fill="#ca8a04" transform="rotate(-15, 15, 45)" class="origin-top animate-pulse" />
+                        <ellipse cx="85" cy="45" rx="10" ry="20" fill="#ca8a04" transform="rotate(15, 85, 45)" class="origin-top animate-pulse" />
+                        <!-- Face Base -->
+                        <circle cx="50" cy="50" r="35" fill="#facc15" stroke="#ca8a04" stroke-width="4" />
+                        <circle cx="50" cy="50" r="30" fill="#fef08a" />
+                        <!-- Big Puppy Eyes -->
+                        <circle cx="38" cy="45" r="7" fill="#1e293b" />
+                        <circle cx="36" cy="43" r="2.5" fill="#ffffff" />
+                        <circle cx="62" cy="45" r="7" fill="#1e293b" />
+                        <circle cx="60" cy="43" r="2.5" fill="#ffffff" />
+                        <!-- Cheek Flush -->
+                        <circle cx="28" cy="58" r="5" fill="#f43f5e" opacity="0.6" />
+                        <circle cx="72" cy="58" r="5" fill="#f43f5e" opacity="0.6" />
+                        <!-- Cute Dog Nose/Mouth -->
+                        <ellipse cx="50" cy="54" rx="5" ry="3" fill="#1e293b" />
+                        <path d="M 46 59 Q 50 64 54 59" stroke="#1e293b" stroke-width="3" fill="none" stroke-linecap="round" />
+                        <!-- Detective Hat -->
+                        <path d="M 20 25 L 80 25 L 70 10 L 30 10 Z" fill="#78350f" stroke="#451a03" stroke-width="3" />
+                        <ellipse cx="50" cy="25" rx="35" ry="4" fill="#451a03" />
+                    </svg>
+                    <!-- Floating Magnifier -->
+                    <span class="absolute bottom-0 right-0 text-5xl bg-amber-200 p-2.5 rounded-full border-4 border-amber-400 shadow-md">🔍</span>
+                </div>
+
+                <!-- Bubble welcoming the child -->
+                <div class="mt-6 bg-white border-4 border-amber-300 p-4 rounded-[2rem] relative max-w-sm shadow-md">
+                    <!-- Little arrow indicating speaker -->
+                    <div class="absolute -top-3.5 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-l-transparent border-r-8 border-r-transparent border-b-14 border-b-white"></div>
+                    <p class="text-lg md:text-xl font-bold text-amber-950 leading-relaxed">
+                        "반가워 탐정 친구! 🐶<br>나는 너의 조수 <span class="text-sky-600 font-extrabold font-jua">보로</span>야!<br>비밀 친구는 누구일까? 같이 맞춰보자!"
+                    </p>
+                    <button onclick="playGreeting()" class="mt-2 bg-yellow-100 hover:bg-yellow-200 text-yellow-900 border-2 border-yellow-400 rounded-full px-4 py-1 text-xs font-bold flex items-center justify-center mx-auto gap-1 bouncy-btn">
+                        <i class="fas fa-volume-up"></i> 보로 목소리 듣기
+                    </button>
+                </div>
+            </div>
+
+            <!-- Big Simple Menu Buttons -->
+            <div class="flex flex-col gap-4 w-full max-w-md px-4">
+                <button onclick="startPreschoolCase()" class="bg-orange-400 hover:bg-orange-500 text-white font-jua text-2xl md:text-3xl px-6 py-5 rounded-[2.5rem] border-b-8 border-orange-600 shadow-lg flex items-center justify-center gap-2 bouncy-btn">
+                    <span>🎮 게임 시작하기</span>
+                </button>
+                <button onclick="showRecordScreen()" class="bg-sky-400 hover:bg-sky-500 text-white font-jua text-xl md:text-2xl px-6 py-4 rounded-[2rem] border-b-6 border-sky-600 shadow-md flex items-center justify-center gap-2 bouncy-btn">
+                    <span>🏆 나의 참 잘했어요 도장</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: GAMEPLAY SCREEN -->
+        <section id="game-screen" class="screen-view hidden flex-col space-y-4 md:space-y-6 w-full py-2">
+            
+            <!-- Top Dashboard: Simple Progress with Big Stars -->
+            <div class="bg-white rounded-[2rem] p-4 border-4 border-yellow-300 shadow-md flex flex-col md:flex-row justify-between items-center gap-3">
+                <!-- Star Stamp Progress Indicators -->
+                <div class="flex items-center space-x-3 w-full md:w-auto justify-center">
+                    <span class="text-xl md:text-2xl font-bold text-amber-800">단서 모으기:</span>
+                    <div class="flex space-x-1.5" id="star-indicators-container">
+                        <!-- Dynamic Stars will go here (e.g. ⭐, 🔒) -->
+                        <span class="text-2xl">🔒</span>
+                        <span class="text-2xl">🔒</span>
+                        <span class="text-2xl">🔒</span>
+                        <span class="text-2xl">🔒</span>
+                    </div>
+                </div>
+
+                <!-- Back button to safely quit -->
+                <button onclick="requestQuit()" class="bg-rose-100 text-rose-700 hover:bg-rose-200 px-4 py-1.5 rounded-full border-2 border-rose-300 font-bold text-xs bouncy-btn">
+                    <i class="fas fa-times-circle mr-1"></i> 그만할래요
+                </button>
+            </div>
+
+            <!-- Mascot and Speech Bubble (Upper game area) -->
+            <div class="bg-white border-4 border-sky-300 rounded-[2.5rem] p-4 md:p-6 shadow-md flex flex-col sm:flex-row items-center gap-4 relative">
+                
+                <!-- Animated Boro Assistant -->
+                <div class="relative w-28 h-28 flex-shrink-0">
+                    <svg viewBox="0 0 100 100" class="w-full h-full text-amber-500" id="boro-game-svg">
+                        <!-- Ears -->
+                        <ellipse cx="15" cy="45" rx="8" ry="16" fill="#ca8a04" id="game-ear-l" />
+                        <ellipse cx="85" cy="45" rx="8" ry="16" fill="#ca8a04" id="game-ear-r" />
+                        <!-- Head -->
+                        <circle cx="50" cy="50" r="32" fill="#facc15" stroke="#ca8a04" stroke-width="3" />
+                        <circle cx="50" cy="50" r="27" fill="#fef08a" />
+                        <!-- Eyes -->
+                        <circle cx="38" cy="45" r="6" fill="#1e293b" id="game-eye-l" />
+                        <circle cx="36" cy="43" r="2" fill="#ffffff" id="game-eye-pupil-l" />
+                        <circle cx="62" cy="45" r="6" fill="#1e293b" id="game-eye-r" />
+                        <circle cx="60" cy="43" r="2" fill="#ffffff" id="game-eye-pupil-r" />
+                        <!-- Cheeks -->
+                        <circle cx="30" cy="57" r="4" fill="#f43f5e" opacity="0.6" />
+                        <circle cx="70" cy="57" r="4" fill="#f43f5e" opacity="0.6" />
+                        <!-- Mouth -->
+                        <ellipse cx="50" cy="54" rx="4" ry="2.5" fill="#1e293b" />
+                        <path d="M 46 58 Q 50 62 54 58" stroke="#1e293b" stroke-width="2.5" fill="none" id="game-mouth" />
+                    </svg>
+                    <!-- Speech feedback icon -->
+                    <span id="boro-badge" class="absolute -top-1 -right-1 bg-sky-500 text-white font-extrabold text-[10px] px-2 py-0.5 rounded-full border border-white shadow-sm animate-bounce">대기중</span>
+                </div>
+
+                <!-- Speech Bubble (Right side) -->
+                <div class="flex-grow bg-slate-50 border-2 border-sky-100 p-4 rounded-[2rem] relative flex flex-col justify-between min-h-[90px] w-full">
+                    <p id="game-speech-bubble" class="text-base md:text-lg font-bold text-slate-700 leading-relaxed text-center sm:text-left">
+                        "안녕! 질문 카드를 하나 콕 찝어 눌러봐! 내가 비밀 친구의 특징을 소리로 알려줄게!"
+                    </p>
+                    
+                    <div class="flex justify-between items-center mt-2 pt-2 border-t border-slate-100">
+                        <button onclick="readCurrentSpeech()" class="text-sky-500 hover:text-sky-700 font-bold text-xs flex items-center gap-1 bouncy-btn">
+                            <i class="fas fa-volume-up"></i> 다시 듣기
+                        </button>
+                        <span id="boro-social-guide" class="text-[11px] font-bold text-sky-400">보로랑 소통해요!</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Giant Visual Notebook (4 Core Clues) -->
+            <div class="bg-amber-50 border-4 border-amber-300 rounded-[2.5rem] p-4 shadow-md">
+                <div class="flex items-center gap-1.5 border-b-2 border-amber-200 pb-2 mb-3">
+                    <span class="text-xl">📝</span>
+                    <h3 class="text-amber-900 text-lg font-extrabold">비밀 친구의 단서 일기</h3>
+                </div>
+
+                <!-- 4 Interactive Picture slots -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <!-- Clue 1: What do they like? -->
+                    <div id="clue-likes-card" class="bg-white border-4 border-slate-200 p-3 rounded-2xl flex flex-col items-center justify-center text-center opacity-50 hover-shake transition-all duration-300">
+                        <span class="text-4xl md:text-5xl mb-1" id="clue-likes-emoji">🔒</span>
+                        <h4 class="text-xs text-slate-500 font-extrabold mb-0.5">무엇을 좋아해?</h4>
+                        <p class="text-[11px] text-slate-400" id="clue-likes-label">비밀이에요</p>
+                    </div>
+
+                    <!-- Clue 2: Where do they work? -->
+                    <div id="clue-works-card" class="bg-white border-4 border-slate-200 p-3 rounded-2xl flex flex-col items-center justify-center text-center opacity-50 hover-shake transition-all duration-300">
+                        <span class="text-4xl md:text-5xl mb-1" id="clue-works-emoji">🔒</span>
+                        <h4 class="text-xs text-slate-500 font-extrabold mb-0.5">어디에서 일해?</h4>
+                        <p class="text-[11px] text-slate-400" id="clue-works-label">비밀이에요</p>
+                    </div>
+
+                    <!-- Clue 3: What tools do they use? -->
+                    <div id="clue-tools-card" class="bg-white border-4 border-slate-200 p-3 rounded-2xl flex flex-col items-center justify-center text-center opacity-50 hover-shake transition-all duration-300">
+                        <span class="text-4xl md:text-5xl mb-1" id="clue-tools-emoji">🔒</span>
+                        <h4 class="text-xs text-slate-500 font-extrabold mb-0.5">무슨 도구를 써?</h4>
+                        <p class="text-[11px] text-slate-400" id="clue-tools-label">비밀이에요</p>
+                    </div>
+
+                    <!-- Clue 4: What clothes do they wear? -->
+                    <div id="clue-clothes-card" class="bg-white border-4 border-slate-200 p-3 rounded-2xl flex flex-col items-center justify-center text-center opacity-50 hover-shake transition-all duration-300">
+                        <span class="text-4xl md:text-5xl mb-1" id="clue-clothes-emoji">🔒</span>
+                        <h4 class="text-xs text-slate-500 font-extrabold mb-0.5">어떤 옷을 입어?</h4>
+                        <p class="text-[11px] text-slate-400" id="clue-clothes-label">비밀이에요</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic interactive Question Cards (Big Tappable Buttons) -->
+            <div class="bg-white border-4 border-yellow-300 rounded-[2.5rem] p-4 shadow-md space-y-3">
+                <span class="text-base text-slate-700 block text-center font-bold">👉 궁금한 카드를 눌러 질문해 볼까요?</span>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <button onclick="askKidsQuestion('likes')" class="bg-sky-50 hover:bg-sky-100 border-4 border-sky-300 p-4 rounded-2xl flex flex-col items-center justify-center bouncy-btn">
+                        <span class="text-4xl mb-1">🍎</span>
+                        <span class="text-sm text-sky-800">"뭘 좋아해?"</span>
+                    </button>
+                    
+                    <button onclick="askKidsQuestion('works')" class="bg-sky-50 hover:bg-sky-100 border-4 border-sky-300 p-4 rounded-2xl flex flex-col items-center justify-center bouncy-btn">
+                        <span class="text-4xl mb-1">🏠</span>
+                        <span class="text-sm text-sky-800">"어디서 일해?"</span>
+                    </button>
+                    
+                    <button onclick="askKidsQuestion('tools')" class="bg-sky-50 hover:bg-sky-100 border-4 border-sky-300 p-4 rounded-2xl flex flex-col items-center justify-center bouncy-btn">
+                        <span class="text-4xl mb-1">🛠️</span>
+                        <span class="text-sm text-sky-800">"뭘 사용해?"</span>
+                    </button>
+                    
+                    <button onclick="askKidsQuestion('clothes')" class="bg-sky-50 hover:bg-sky-100 border-4 border-sky-300 p-4 rounded-2xl flex flex-col items-center justify-center bouncy-btn">
+                        <span class="text-4xl mb-1">👕</span>
+                        <span class="text-sm text-sky-800">"뭘 입고 있어?"</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Direct Face-Guessing Section (Highly Visual, No typing required!) -->
+            <div class="bg-orange-50 border-4 border-orange-300 rounded-[2.5rem] p-4 shadow-md space-y-3">
+                <div class="text-center">
+                    <span class="text-xl">🎯</span>
+                    <h3 class="text-orange-950 text-lg font-extrabold inline-block">비밀 친구를 알아냈나요? 카드를 눌러보세요!</h3>
+                </div>
+
+                <!-- Instant Selection Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="kids-guess-grid">
+                    <!-- Dynamic suspect buttons with facial icons will render here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: RESULTS/VICTORY SCREEN -->
+        <section id="results-screen" class="screen-view hidden flex-col items-center justify-center text-center space-y-6 md:space-y-8 w-full py-4">
+            
+            <!-- Confetti visual indicator -->
+            <div class="flex flex-col items-center">
+                <span class="text-7xl md:text-8xl animate-bounce">🎉</span>
+                <h2 class="text-3xl md:text-4xl text-slate-800 mt-2">우와! 정답을 맞췄어요!</h2>
+                <p class="text-slate-500 font-bold text-sm md:text-base">꼬마 명탐정 친구, 대단해요!</p>
+            </div>
+
+            <!-- Stamp Card visual representation -->
+            <div class="bg-white border-4 border-yellow-300 rounded-[2.5rem] p-5 shadow-lg max-w-sm w-full flex flex-col items-center">
+                <span id="result-badge-emoji" class="text-6xl mb-2">⭐</span>
+                <h3 id="result-badge-title" class="text-2xl text-amber-800">참 잘했어요 탐정</h3>
+                
+                <!-- Simple stamp stars container -->
+                <div class="flex justify-center space-x-2 mt-4 bg-yellow-50 p-3 rounded-full border border-yellow-200 w-full">
+                    <span class="text-3xl">⭐</span>
+                    <span class="text-3xl">⭐</span>
+                    <span class="text-3xl">⭐</span>
+                </div>
+                
+                <!-- Target Person display -->
+                <p class="text-slate-600 font-bold mt-4">
+                    비밀 친구: <span id="result-friend-name" class="text-orange-500 text-lg">소방관</span>
+                </p>
+            </div>
+
+            <!-- Voice feedback review from Boro -->
+            <div class="bg-sky-50 border-4 border-sky-300 p-4 rounded-[2rem] max-w-sm w-full relative">
+                <div class="flex items-center space-x-2 mb-1 justify-center border-b pb-1 border-sky-100">
+                    <span class="text-xl">🐶</span>
+                    <span class="text-sky-800 font-bold">보로가 보내는 칭찬 쪽지</span>
+                </div>
+                <p id="result-speech" class="text-sm md:text-base font-bold text-slate-700 leading-relaxed">
+                    "정말 똑똑하네요! 짝짝짝! 비밀 친구의 특징을 귀담아듣고 정답을 완벽히 찾았어요. 새로운 사건을 또 해결하러 가볼까요?"
+                </p>
+                <button onclick="readResultFeedback()" class="mt-2 bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-400 rounded-full px-3 py-1 text-xs font-bold flex items-center justify-center mx-auto gap-1 bouncy-btn">
+                    <i class="fas fa-volume-up"></i> 보로 목소리 다시 듣기
+                </button>
+            </div>
+
+            <!-- Home-going Navigation options -->
+            <div class="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
+                <button onclick="startPreschoolCase()" class="bg-orange-400 hover:bg-orange-500 text-white text-xl py-3 rounded-2xl w-full border-b-6 border-orange-600 bouncy-btn">
+                    🔄 새로운 사건 놀이
+                </button>
+                <button onclick="goHome()" class="bg-sky-400 hover:bg-sky-500 text-white text-xl py-3 rounded-2xl w-full border-b-6 border-sky-600 bouncy-btn">
+                    🏠 처음 화면으로
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 4: DETECTIVE RECORD SCREEN (STAMPS COLLECTION) -->
+        <section id="record-screen" class="screen-view hidden flex-col space-y-6 w-full py-4 text-center">
+            
+            <div class="border-b-4 border-sky-400 pb-3">
+                <h2 class="text-3xl text-slate-800 flex items-center justify-center gap-1.5">
+                    <span>🏆</span> 나의 명탐정 도장판
+                </h2>
+                <p class="text-sm text-slate-500 mt-1">내가 열심히 비밀 친구를 찾아서 얻은 반짝이 훈장들이에요!</p>
+            </div>
+
+            <!-- Grid of accumulated Stamps -->
+            <div id="stamps-display-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-h-[400px] overflow-y-auto p-2">
+                <!-- Stamps dynamic container -->
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center pt-4 max-w-sm mx-auto w-full">
+                <button onclick="goHome()" class="bg-amber-400 hover:bg-amber-500 text-amber-950 text-xl px-8 py-3.5 rounded-2xl border-b-4 border-amber-600 bouncy-btn w-full">
+                    🏠 처음으로 가기
+                </button>
+                <button onclick="resetStamps()" class="text-xs font-bold text-rose-500 hover:text-rose-600 border border-rose-300 bg-rose-50 px-3 py-1.5 rounded-xl bouncy-btn self-center sm:self-auto">
+                    💔 도장 다 지우기
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- TODDLER FRIENDLY CUSTOM CONFIRMATION DIALOG (No system alerts!) -->
+    <div id="child-confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white border-8 border-yellow-300 rounded-[2.5rem] max-w-xs w-full p-6 text-center shadow-2xl relative animate-pulse-soft">
+            <span class="text-5xl block mb-2" id="confirm-emoji">🚨</span>
+            <h3 class="text-xl text-slate-800 mb-2" id="confirm-title">정말 그만할래요?</h3>
+            <p class="text-sm text-slate-500 mb-6" id="confirm-desc">지금까지 찾은 비밀 단서들이 전부 지워져요!</p>
+            
+            <div class="flex space-x-2">
+                <button onclick="confirmAction(false)" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 px-4 rounded-2xl border border-slate-300 text-sm flex-1 bouncy-btn">
+                    아니요! 더 할래요
+                </button>
+                <button onclick="confirmAction(true)" class="bg-rose-400 hover:bg-rose-500 text-white font-bold py-3 px-4 rounded-2xl border-b-4 border-rose-600 text-sm flex-1 bouncy-btn">
+                    네, 그만할래요
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Highly simplified preschool-appropriate Suspect Database
+        const toddlerSuspects = [
+            {
+                name: "소방관",
+                icon: "👨‍🚒",
+                roleName: "소방관 이모/삼촌",
+                gender: "남자 또는 여자",
+                hints: {
+                    likes: "🔥 빨간 불을 끄는 걸 가장 좋아해요!",
+                    works: "🚒 빨간 소방차가 가득한 소방서에서 일해요.",
+                    tools: "🚿 기다란 물호스로 물을 뿜어 불을 꺼요.",
+                    clothes: "🧥 몸을 보호해 주는 주황색 소방복을 입어요."
+                },
+                audioTexts: {
+                    likes: "나는 뜨거운 빨간 불을 시원한 물로 슈우웅 끄는 일을 아주 아주 좋아해!",
+                    works: "내 일터는 멋진 삐뽀삐뽀 빨간 소방차들이 가득 살고 있는 소방서야!",
+                    tools: "나는 엄청 기다란 호스에서 물을 강력하게 뿜어내는 도구를 주로 써!",
+                    clothes: "나는 불 속에서도 안 다치게 도와주는 아주 튼튼한 주황색 안전복을 입고 다녀!"
+                }
+            },
+            {
+                name: "경찰관",
+                icon: "👮‍♂️",
+                roleName: "경찰관 이모/삼촌",
+                gender: "남자 또는 여자",
+                hints: {
+                    likes: "🚨 동네 안전을 위해 순찰 도는 걸 아주 좋아해요!",
+                    works: "🚓 경찰차와 사이렌 소리가 들리는 경찰서에서 일해요.",
+                    tools: "⛓️ 나쁜 도둑을 만났을 때 채우는 은색 수갑을 써요.",
+                    clothes: "👕 가슴에 반짝이는 멋진 경찰 별 뱃지를 달고 다녀요."
+                },
+                audioTexts: {
+                    likes: "나는 우리 동네 어린이들이 위험에 빠지지 않게 매일 순찰하는 걸 좋아해!",
+                    works: "내 직장은 하얗고 파란 경찰차들이 모여 있는 경찰서야!",
+                    tools: "나는 나쁜 장난을 치는 나쁜 도둑을 꽉 잡을 수 있는 동그란 쇠사슬 수갑을 사용해!",
+                    clothes: "나는 내 가슴팍에 아주 눈부시게 번쩍이는 은빛 별 뱃지를 꼬옥 매달고 다녀!"
+                }
+            },
+            {
+                name: "요리사",
+                icon: "👩‍🍳",
+                roleName: "요리사 이모/삼촌",
+                gender: "남자 또는 여자",
+                hints: {
+                    likes: "🍕 맛있는 피자와 빵을 만드는 걸 가장 좋아해요!",
+                    works: "🍳 따뜻하고 맛있는 냄새가 솔솔 나는 주방에서 일해요.",
+                    tools: "🍳 맛있는 음식을 볶을 수 있는 둥근 프라이팬을 써요.",
+                    clothes: "👒 머리카락이 떨어지지 않게 길쭉하고 하얀 요리사 모자를 써요."
+                },
+                audioTexts: {
+                    likes: "나는 배가 고픈 아이들에게 새콤한 피자와 달콤한 빵을 구워주는 게 제일 기뻐!",
+                    works: "내 일터는 불이 활활 타오르고 맛있는 냄새가 끝내주게 올라오는 맛집 식당 부엌 주방이야!",
+                    tools: "나는 맛있는 반찬들을 마구마구 비벼서 요리할 수 있는 동그란 프라이팬을 사용해!",
+                    clothes: "나는 음식에 머리카락이 빠지지 않게 머리 위에 하얗고 퐁실한 길쭉 모자를 쓴단다!"
+                }
+            },
+            {
+                name: "의사",
+                icon: "👩‍⚕️",
+                roleName: "의사 선생님",
+                gender: "남자 또는 여자",
+                hints: {
+                    likes: "🩺 열이 나거나 아픈 친구들을 치료해 주는 걸 좋아해요!",
+                    works: "🏥 소독 향기와 약이 준비된 하얀 병원에서 일해요.",
+                    tools: "🩺 심장 소리를 들을 수 있는 청진기나 따끔 주사를 사용해요.",
+                    clothes: "🥼 보기만 해도 마음이 깔끔해지는 하얀 진료용 가운을 입어요."
+                },
+                audioTexts: {
+                    likes: "나는 아야아야 열이 나서 콜록이는 친구들을 안 아프게 쓰다듬고 치료해 주는 보람을 좋아해!",
+                    works: "내 일터는 다친 발을 붕대로 감아주고 물약도 지어주는 커다란 병원이야!",
+                    tools: "나는 네 가슴에 대고 두근두근 심장 소리를 똑똑히 엿듣는 동그란 청진기를 사용해!",
+                    clothes: "나는 나쁜 세균들이 묻지 않도록 아주 눈부시도록 깨끗하고 하얀 의사 가운 옷을 입어!"
+                }
+            }
+        ];
+
+        // Core Game state
+        let currentFriend = null;
+        let unlockedClues = { likes: false, works: false, tools: false, clothes: false };
+        let activeCluesCount = 0;
+        let pendingConfirmCallback = null;
+
+        // Sound configuration logic
+        function toggleSpeech() {
+            speechEnabled = !speechEnabled;
+            const btn = document.getElementById("speech-toggle-btn");
+            const txt = document.getElementById("speech-toggle-txt");
+            if (speechEnabled) {
+                btn.className = "bg-emerald-400 hover:bg-emerald-500 text-white font-bold p-2.5 rounded-2xl border-b-4 border-emerald-600 flex items-center gap-1 text-sm md:text-base bouncy-btn";
+                btn.innerHTML = '<i class="fas fa-volume-up"></i><span id="speech-toggle-txt" class="hidden sm:inline">소리 나옴</span>';
+                SoundGenerator.playPop();
+                speakText("소리가 다시 켜졌어!");
+            } else {
+                btn.className = "bg-slate-400 hover:bg-slate-500 text-white font-bold p-2.5 rounded-2xl border-b-4 border-slate-600 flex items-center gap-1 text-sm md:text-base bouncy-btn";
+                btn.innerHTML = '<i class="fas fa-volume-mute"></i><span id="speech-toggle-txt" class="hidden sm:inline">소리 안남</span>';
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        // Home redirection trigger
+        function goHome() {
+            SoundGenerator.playPop();
+            showScreenView("home-screen");
+        }
+
+        // Basic Screen switching engine
+        function showScreenView(screenId) {
+            document.querySelectorAll(".screen-view").forEach(screen => {
+                screen.classList.add("hidden");
+                screen.classList.remove("flex");
+            });
+            const target = document.getElementById(screenId);
+            target.classList.remove("hidden");
+            target.classList.add("flex");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // Initial Speech presentation for preschool introduction
+        function playGreeting() {
+            SoundGenerator.playPop();
+            speakText("반가워 탐정 친구! 나는 너의 동물 조수 보로야! 머리 속에 숨어있는 비밀 친구의 정체를 나랑 같이 추리해보자! 지금 바로 게임 시작하기를 눌러봐!");
+        }
+
+        // Start a simplified Preschool-level Case!
+        function startPreschoolCase() {
+            SoundGenerator.playPop();
+
+            // Randomly select suspect
+            const randomIdx = Math.floor(Math.random() * toddlerSuspects.length);
+            currentFriend = toddlerSuspects[randomIdx];
+
+            // Reset unlocked metrics
+            unlockedClues = { likes: false, works: false, tools: false, clothes: false };
+            activeCluesCount = 0;
+
+            // Clear visual clue notes
+            resetKidNotebookCard("likes", "무엇을 좋아해?", "🔒");
+            resetKidNotebookCard("works", "어디에서 일해?", "🔒");
+            resetKidNotebookCard("tools", "무슨 도구를 써?", "🔒");
+            resetKidNotebookCard("clothes", "어떤 옷을 입어?", "🔒");
+
+            // Redraw Star indicators
+            renderStarProgress();
+
+            // Setup simplified instant suspect cards in layout
+            buildGuessingSelection();
+
+            // Guide Bot dialogue reset
+            const introMsg = "야호! 새로운 비밀 친구가 찾아왔어요! 아래 하늘색 카드를 눌러 질문을 큰 소리로 물어보세요! 보로가 비밀 친구의 힌트를 말해줄게요!";
+            updateBoroGameFeedback(introMsg, "대기중");
+
+            // Open game screen
+            showScreenView("game-screen");
+
+            // Speak intro automatically for non-readers
+            setTimeout(() => {
+                speakText("새로운 비밀 친구가 도착했어! 아래 질문 카드를 톡 건드려서 큰 소리로 따라 물어볼까?");
+            }, 600);
+        }
+
+        // Reset individual card elements back to mystery slots
+        function resetKidNotebookCard(type, title, emoji) {
+            const card = document.getElementById(`clue-${type}-card`);
+            const em = document.getElementById(`clue-${type}-emoji`);
+            const label = document.getElementById(`clue-${type}-label`);
+
+            card.className = "bg-white border-4 border-slate-200 p-3 rounded-2xl flex flex-col items-center justify-center text-center opacity-50 hover-shake transition-all duration-300";
+            em.innerText = emoji;
+            label.innerText = "비밀이에요";
+        }
+
+        // Render Star stamps progress gauge
+        function renderStarProgress() {
+            const cont = document.getElementById("star-indicators-container");
+            cont.innerHTML = "";
+
+            // Total 4 clues to look for
+            for (let i = 0; i < 4; i++) {
+                const star = document.createElement("span");
+                star.className = "text-2xl transition-all duration-300";
+                if (i < activeCluesCount) {
+                    star.innerText = "⭐";
+                    star.classList.add("scale-125", "inline-block");
+                } else {
+                    star.innerText = "🔒";
+                }
+                cont.appendChild(star);
+            }
+        }
+
+        // Helper to retrieve emojis corresponding to unlocked clues
+        function getClueEmoji(type, friend) {
+            switch(type) {
+                case "likes": return "🍎";
+                case "works": return "🏠";
+                case "tools": return "🛠️";
+                case "clothes": return "👕";
+                default: return "📝";
+            }
+        }
+
+        // Tapping Question card (AAC-like Speech Therapy Prompting)
+        function askKidsQuestion(clueType) {
+            // Check if already unlocked
+            if (unlockedClues[clueType]) {
+                const dupMessage = `이 비밀은 이미 알려줬어요! 단서 카드 속에 「${getKoreanCategoryTitle(clueType)}」를 다시 확인해 보세요!`;
+                updateBoroGameFeedback(dupMessage, "알고있어요!");
+                SoundGenerator.playWrong();
+                speakText(dupMessage);
+                return;
+            }
+
+            // Standard Sound Trigger
+            SoundGenerator.playStar();
+
+            // Set state unlocked
+            unlockedClues[clueType] = true;
+            activeCluesCount++;
+
+            // Re-render Stars stamp counts
+            renderStarProgress();
+
+            // Visually unlock the matching notebook card
+            const targetClueDetails = currentFriend.hints[clueType];
+            const targetClueEmoji = getClueEmoji(clueType, currentFriend);
+            revealKidNotebookCard(clueType, targetClueDetails, targetClueEmoji);
+
+            // Read answer through Boro (Toddler modeling feedback)
+            const responseSpeakText = currentFriend.audioTexts[clueType];
+            const displayFeedbackText = `좋은 질문이에요! 👍 비밀 친구는요... "${targetClueDetails}"`;
+            
+            updateBoroGameFeedback(displayFeedbackText, "좋은 질문!");
+
+            // Model Speech for Child (Let's make them listen, copy, and learn)
+            speakText(`우와 참 멋진 질문이야! 비밀 친구의 목소리를 들려줄게. 잘 귀 기울여 들어봐!  ${responseSpeakText}`);
+        }
+
+        // Reflect visual reveal for visual learners (Autistic children benefit from high visual clarity)
+        function revealKidNotebookCard(type, text, emoji) {
+            const card = document.getElementById(`clue-${type}-card`);
+            const em = document.getElementById(`clue-${type}-emoji`);
+            const label = document.getElementById(`clue-${type}-label`);
+
+            card.className = "bg-white border-4 border-emerald-400 p-3 rounded-2xl flex flex-col items-center justify-center text-center opacity-100 shadow-md transform scale-105 duration-300";
+            em.innerText = emoji;
+            label.innerText = text;
+            label.className = "text-xs font-bold text-slate-800 mt-1";
+        }
+
+        // Helper translating keys to simple Korean Category
+        function getKoreanCategoryTitle(key) {
+            if (key === "likes") return "좋아하는 것";
+            if (key === "works") return "일하는 곳";
+            if (key === "tools") return "사용하는 도구";
+            if (key === "clothes") return "입는 옷";
+            return "비밀 정보";
+        }
+
+        // Update robot animation eyes and speech feedback
+        function updateBoroGameFeedback(message, statusLabel) {
+            document.getElementById("game-speech-bubble").innerText = message;
+            
+            const badge = document.getElementById("boro-badge");
+            badge.innerText = statusLabel;
+
+            const earL = document.getElementById("game-ear-l");
+            const earR = document.getElementById("game-ear-r");
+            const mouth = document.getElementById("game-mouth");
+
+            // Animation transitions depending on success
+            if (statusLabel === "좋은 질문!") {
+                badge.className = "absolute -top-1 -right-1 bg-emerald-500 text-white font-extrabold text-[10px] px-2 py-0.5 rounded-full border border-white shadow-sm animate-bounce";
+                mouth.setAttribute("d", "M 42 58 Q 50 64 58 58"); // happy smile
+                earL.setAttribute("transform", "rotate(-10, 15, 45)");
+                earR.setAttribute("transform", "rotate(10, 85, 45)");
+            } else if (statusLabel === "알고있어요!") {
+                badge.className = "absolute -top-1 -right-1 bg-amber-400 text-amber-950 font-extrabold text-[10px] px-2 py-0.5 rounded-full border border-white shadow-sm";
+                mouth.setAttribute("d", "M 44 59 L 56 59"); // simple flat line
+            } else {
+                badge.className = "absolute -top-1 -right-1 bg-sky-500 text-white font-extrabold text-[10px] px-2 py-0.5 rounded-full border border-white shadow-sm";
+                mouth.setAttribute("d", "M 46 58 Q 50 61 54 58");
+                earL.removeAttribute("transform");
+                earR.removeAttribute("transform");
+            }
+        }
+
+        // Read currently printed text bubble again
+        function readCurrentSpeech() {
+            const message = document.getElementById("game-speech-bubble").innerText;
+            speakText(message);
+        }
+
+        // Dynamic Suspect Button renderer in UI Layout
+        function buildGuessingSelection() {
+            const container = document.getElementById("kids-guess-grid");
+            container.innerHTML = ""; // Clear existing
+
+            toddlerSuspects.forEach(suspect => {
+                const btn = document.createElement("button");
+                btn.className = "bg-white hover:bg-orange-100 text-orange-950 border-4 border-orange-300 p-4 rounded-3xl flex flex-col items-center justify-center transition-all bouncy-btn shadow-md";
+                
+                // Big face icons
+                btn.innerHTML = `
+                    <span class="text-5xl block mb-1">${suspect.icon}</span>
+                    <span class="font-jua text-lg block">${suspect.name}</span>
+                `;
+                
+                btn.onclick = () => handleToddlerGuessAttempt(suspect.name);
+                container.appendChild(btn);
+            });
+        }
+
+        // Validate Selected Friend Card Tapped
+        function handleToddlerGuessAttempt(guessName) {
+            if (guessName === currentFriend.name) {
+                // VICTORY!
+                triggerToddlerVictory();
+            } else {
+                // Incorrect
+                SoundGenerator.playWrong();
+                const wrongMsg = `어라라? 비밀 친구는 「${guessName}」가 아닌 것 같아요! 단서 카드를 좀 더 눌러서 소리를 들어볼까요?`;
+                updateBoroGameFeedback(wrongMsg, "다시해봐요!");
+                speakText(wrongMsg);
+            }
+        }
+
+        // Happy celebration setup
+        function triggerToddlerVictory() {
+            SoundGenerator.playTada();
+
+            // Calculate Stamp level
+            let badgeTitle = "참 잘했어요 탐정";
+            let badgeEmoji = "⭐";
+            if (activeCluesCount >= 4) {
+                badgeTitle = "대장 명탐정 👑";
+                badgeEmoji = "🏆";
+            } else if (activeCluesCount >= 2) {
+                badgeTitle = "척척박사 탐정 🎖️";
+                badgeEmoji = "🏅";
+            }
+
+            // Render Results details
+            document.getElementById("result-badge-emoji").innerText = badgeEmoji;
+            document.getElementById("result-badge-title").innerText = badgeTitle;
+            document.getElementById("result-friend-name").innerText = `${currentFriend.name} ${currentFriend.icon}`;
+
+            const feedbackReview = `대단해! 아주 훌륭해요! 비밀 친구의 힌트를 모아서 「${currentFriend.name}」를 훌륭하게 찾아냈어요! 도장판에 아주 멋진 칭호가 하나 더 찍혔답니다!`;
+            document.getElementById("result-speech").innerText = feedbackReview;
+
+            // Save to toddler's personal star collection records database
+            commitStampRecord(currentFriend.name, currentFriend.icon, badgeTitle);
+
+            // Shift Screen View
+            showScreenView("results-screen");
+
+            setTimeout(() => {
+                speakText(`우와! 비밀 친구의 진짜 모습은 ${currentFriend.name}가 맞았어요! 정말 멋지게 성공했어, 최고야 최고!`);
+            }, 500);
+        }
+
+        function readResultFeedback() {
+            const rev = document.getElementById("result-speech").innerText;
+            speakText(rev);
+        }
+
+        // Commit stamps to Browser's secure memory
+        function commitStampRecord(name, icon, rank) {
+            const keyName = "preschool_boro_stamps";
+            const raw = localStorage.getItem(keyName);
+            let stamps = [];
+            if (raw) {
+                try {
+                    stamps = JSON.parse(raw);
+                } catch(e) {
+                    stamps = [];
+                }
+            }
+
+            const today = new Date().toLocaleDateString("ko-KR", { month: "short", day: "numeric" });
+            stamps.unshift({
+                name: name,
+                icon: icon,
+                rank: rank,
+                date: today
+            });
+
+            localStorage.setItem(keyName, JSON.stringify(stamps));
+        }
+
+        // Render Stamps Screen
+        function showRecordScreen() {
+            SoundGenerator.playPop();
+            const container = document.getElementById("stamps-display-grid");
+            container.innerHTML = "";
+
+            const raw = localStorage.getItem("preschool_boro_stamps");
+            let stamps = [];
+            if (raw) {
+                try {
+                    stamps = JSON.parse(raw);
+                } catch(e) {
+                    stamps = [];
+                }
+            }
+
+            if (stamps.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-2 sm:col-span-3 bg-white border-4 border-dashed border-slate-300 p-8 rounded-[2rem] text-center text-slate-400">
+                        <span class="text-5xl block mb-2">🐾</span>
+                        아직 모은 칭찬 도장이 없어요!<br>비밀 친구를 한 번 찾을 때마다 귀여운 도장을 찍어줄게요!
+                    </div>
+                `;
+            } else {
+                stamps.forEach(st => {
+                    const box = document.createElement("div");
+                    box.className = "bg-white border-4 border-yellow-200 p-4 rounded-[2rem] shadow-sm hover:border-yellow-400 transition-all flex flex-col items-center justify-center relative";
+                    box.innerHTML = `
+                        <span class="text-5xl block mb-1">${st.icon}</span>
+                        <h4 class="text-base font-bold text-slate-800">${st.name} 찾기 완료!</h4>
+                        <span class="text-[10px] text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 mt-1.5 font-bold">${st.rank}</span>
+                        <span class="absolute top-2 right-3 text-[9px] text-slate-300">${st.date}</span>
+                    `;
+                    container.appendChild(box);
+                });
+            }
+
+            // Switch Screen
+            showScreenView("record-screen");
+        }
+
+        // Delete accumulated stamps database
+        function resetStamps() {
+            requestCustomConfirm(
+                "💔 칭찬 도장을 지울까요?",
+                "모든 참 잘했어요 도장들이 완전히 없어져요! 정말 다 지워버릴까요?",
+                "🗑️ 다 지울래요",
+                () => {
+                    localStorage.removeItem("preschool_boro_stamps");
+                    SoundGenerator.playWrong();
+                    showRecordScreen();
+                }
+            );
+        }
+
+        // Safeguarded custom dialog replace
+        function requestQuit() {
+            requestCustomConfirm(
+                "🚨 그만 할래요?",
+                "지금 그만두면 모으고 있던 비밀 단서들이 전부 도망가 버려요!",
+                "네, 그만할래요",
+                () => {
+                    showScreenView("home-screen");
+                }
+            );
+        }
+
+        // Custom Modal Confirm implementation to fully guarantee NO browser alert popups
+        function requestCustomConfirm(title, desc, confirmBtnText, onConfirmCallback) {
+            document.getElementById("confirm-title").innerText = title;
+            document.getElementById("confirm-desc").innerText = desc;
+            
+            const modal = document.getElementById("child-confirm-modal");
+            modal.classList.remove("hidden");
+            
+            pendingConfirmCallback = onConfirmCallback;
+            if (speechEnabled) {
+                speakText(`${title}. ${desc}`);
+            }
+        }
+
+        function confirmAction(isYes) {
+            const modal = document.getElementById("child-confirm-modal");
+            modal.classList.add("hidden");
+            if (isYes && pendingConfirmCallback) {
+                pendingConfirmCallback();
+            }
+            pendingConfirmCallback = null;
+        }
+
+        // Register mouse clicks for Safari/Chrome compatibility
+        window.onload = function() {
+            window.addEventListener('click', () => {
+                SoundGenerator.init();
+            }, { once: true });
+        }
+    </script>
+</body>
+</html>
